@@ -2,7 +2,7 @@
 // One job: advance positions, bounce the ball off the woodwork and the
 // touchlines, and report goals and restarts. No decisions live here.
 
-import { PITCH, PITCH_CX, PITCH_CY, GOAL_HALF, GOAL_DEPTH, clamp, dist } from './world.js';
+import { PITCH, PITCH_CX, PITCH_CY, GOAL_HALF, clamp, dist } from './world.js';
 
 export const PLAYER_RADIUS = 13;
 export const BALL_RADIUS = 7;
@@ -95,17 +95,25 @@ export function stepBall(match, dt) {
     return 'throw-in';
   }
 
-  // Goal lines: inside the mouth it is a goal, outside it a goal kick.
-  if (b.x < PITCH.x - GOAL_DEPTH) {
+  // Goal lines: a goal the instant the ball crosses the line inside the
+  // mouth — that is the real rule. Outside the mouth it is a goal kick.
+  // (Before, a goal only registered 26px past the line, but the net drag
+  // below slowed the ball x0.6 every frame past the line, so a weak shot
+  // stopped dead inside the net — no goal, no restart, match played dead
+  // until the clock expired. The drag now only runs during the goal
+  // celebration, when the ball is already in the net.)
+  if (b.x < PITCH.x) {
     if (Math.abs(b.y - PITCH_CY) <= GOAL_HALF) return 'goal-red';
     return 'goal-kick';
   }
-  if (b.x > PITCH.x + PITCH.w + GOAL_DEPTH) {
+  if (b.x > PITCH.x + PITCH.w) {
     if (Math.abs(b.y - PITCH_CY) <= GOAL_HALF) return 'goal-blue';
     return 'goal-kick';
   }
-  // Just past the line but inside the net area: keep it in the net briefly
-  // so a goal reads on screen instead of vanishing at the frame it scores.
+  // Inside the net after a goal (the celebration keeps stepping the ball
+  // with its velocity already zeroed by onGoal): drag it down so it
+  // settles in the net instead of drifting. Unreachable during play —
+  // a ball past the line has already returned 'goal-*' above.
   if (b.x < PITCH.x || b.x > PITCH.x + PITCH.w) {
     b.vx *= 0.6;
     b.vy *= 0.6;

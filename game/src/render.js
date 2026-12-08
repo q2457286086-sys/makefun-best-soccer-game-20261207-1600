@@ -232,9 +232,9 @@ function drawBall(ctx, match) {
   const trail = match.passTrail;
   for (let i = 0; i < trail.length; i++) {
     const t = trail[i];
-    ctx.fillStyle = `rgba(255,255,255,${0.10 + (i / trail.length) * 0.22})`;
+    ctx.fillStyle = `rgba(255,255,255,${0.16 + (i / trail.length) * 0.30})`;
     ctx.beginPath();
-    ctx.arc(t.x, t.y - (t.z || 0), 3 + (i / trail.length) * 3, 0, Math.PI * 2);
+    ctx.arc(t.x, t.y - (t.z || 0), 4 + (i / trail.length) * 4, 0, Math.PI * 2);
     ctx.fill();
   }
   // The ball: white with a dark pentagon that spins with its roll.

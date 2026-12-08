@@ -275,11 +275,13 @@ function applyShotState(mode) {
     match.phase = 'play';
     match.phaseT = 0;
     match.clock = 118;
-    // The ball rides at the kicker's feet, not on the centre spot alone.
+    // The ball rides at the kicker's feet, clearly clear of the player
+    // sprite so it reads at thumbnail scale (at +17 it hid behind the
+    // kicker and only a sliver showed).
     const kicker = match.players.find((p) => p.id === match.controlledId);
     if (kicker) {
-      match.ball.x = kicker.x + 17;
-      match.ball.y = kicker.y + 4;
+      match.ball.x = kicker.x + 25;
+      match.ball.y = kicker.y + 6;
     }
     return;
   }
@@ -295,17 +297,24 @@ function applyShotState(mode) {
     receiver.y = PITCH_CY - 90;
     receiver.flash = 1;
     match.ball.owner = null;
-    match.ball.x = PITCH_CX + 120;
-    match.ball.y = PITCH_CY - 10;
+    // Ball well upfield, close to the flashing receiver, with a long
+    // trail behind it — at contact-sheet scale a 7px ball and a faint
+    // 3-dot trail vanished and the shot read as a near-duplicate of cover.
+    match.ball.x = PITCH_CX + 190;
+    match.ball.y = PITCH_CY - 58;
     match.ball.vx = 10;
     match.ball.vy = -3.4;
     match.ball.lastTouch = 'blue';
     match.controlledId = 'blue-3';
-    match.passTrail = [
-      { x: PITCH_CX + 46, y: PITCH_CY + 28, z: 0 },
-      { x: PITCH_CX + 72, y: PITCH_CY + 16, z: 0 },
-      { x: PITCH_CX + 96, y: PITCH_CY + 2, z: 0 },
-    ];
+    match.passTrail = [];
+    for (let i = 0; i < 8; i++) {
+      const f = i / 7;
+      match.passTrail.push({
+        x: PITCH_CX + 46 + f * (190 - 46),
+        y: PITCH_CY + 28 + f * (-58 - 28),
+        z: 0,
+      });
+    }
     return;
   }
   if (mode === 'goal') {
@@ -390,8 +399,8 @@ function frame(now) {
       b.x += b.vx * dt * 0.2;
       b.y += b.vy * dt * 0.2;
       if (b.x > PITCH_CX + 240) {
-        b.x = PITCH_CX + 120;
-        b.y = PITCH_CY - 10;
+        b.x = PITCH_CX + 190;
+        b.y = PITCH_CY - 58;
       }
     }
   }
